@@ -1,7 +1,11 @@
 import Graphic from "@arcgis/core/Graphic";
 import Polyline from "@arcgis/core/geometry/Polyline";
-import GraphicsLayer from "@arcgis/core/layers/GraphicsLayer";
+import GroupLayer from "@arcgis/core/layers/GroupLayer";
 
+import {
+  createSpatialEntityFeatureLayer,
+  createSpatialEntityGroupLayer,
+} from "./entityFeatureLayerFactory";
 import { createSpatialGraphicAttributes } from "./graphicAttributes";
 import { createLineSymbol } from "./symbolFactory";
 import type {
@@ -13,20 +17,9 @@ import { toLinePath } from "../utils/geometryUtils";
 export function createLineLayer(
   config: SpatialLayerConfig,
   features: ParsedSpatialFeature[],
-): GraphicsLayer {
-  const layer = new GraphicsLayer({
-    id: config.id,
-    title: config.name,
-    visible: config.visible,
-    minScale: config.display.minScale,
-    maxScale: config.display.maxScale,
-    elevationInfo: {
-      mode: "absolute-height",
-    },
-  });
-
+): GroupLayer {
   const symbol = createLineSymbol(config);
-  const graphics = features.flatMap((feature) => {
+  const layers = features.flatMap((feature) => {
     const path = toLinePath(feature.coordinates, config);
 
     if (path.length < 2) {
@@ -34,8 +27,7 @@ export function createLineLayer(
       return [];
     }
 
-    return [
-      new Graphic({
+    const graphic = new Graphic({
         geometry: new Polyline({
           paths: [path],
           hasZ: true,
@@ -43,14 +35,23 @@ export function createLineLayer(
             wkid: 4326,
           },
         }),
-        symbol,
-        attributes: createSpatialGraphicAttributes(feature, config),
+        attributes: {
+          ...createSpatialGraphicAttributes(feature, config),
+          OBJECTID: 1,
+        },
         popupTemplate: null,
+      });
+
+    return [
+      createSpatialEntityFeatureLayer({
+        config,
+        feature,
+        geometryType: "polyline",
+        graphic,
+        symbol,
       }),
     ];
   });
 
-  layer.graphics.addMany(graphics);
-
-  return layer;
+  return createSpatialEntityGroupLayer(config, layers);
 }

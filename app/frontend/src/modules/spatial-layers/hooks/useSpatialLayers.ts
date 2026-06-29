@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import Graphic from "@arcgis/core/Graphic";
 import type ArcGISMap from "@arcgis/core/Map";
-import type GraphicsLayer from "@arcgis/core/layers/GraphicsLayer";
+import type Layer from "@arcgis/core/layers/Layer";
 import type SceneView from "@arcgis/core/views/SceneView";
 
 import { createSpatialLayer } from "../arcgis/createSpatialLayer";
@@ -33,6 +33,8 @@ type UseSpatialLayersParams = {
   map: ArcGISMap | null;
   view: SceneView | null;
   pointModelSwitchScale: number;
+  onSelectFeature?: (graphic: Graphic, feature: SelectedSpatialFeature) => void;
+  onClearSelection?: () => void;
 };
 
 const LAYER_VISIBILITY_STORAGE_KEY = "arcgis-3d-web.spatial-layer-visibility";
@@ -166,13 +168,15 @@ export function useSpatialLayers({
   map,
   view,
   pointModelSwitchScale,
+  onSelectFeature,
+  onClearSelection,
 }: UseSpatialLayersParams) {
   const [layers, setLayers] = useState<SpatialLayerState[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedFeature, setSelectedFeature] =
     useState<SelectedSpatialFeature | null>(null);
-  const layerCacheRef = useRef(new Map<string, GraphicsLayer>());
+  const layerCacheRef = useRef(new Map<string, Layer>());
   const pendingLayerIdsRef = useRef(new Set<string>());
   const activeMapRef = useRef<ArcGISMap | null>(null);
   const layersRef = useRef<SpatialLayerState[]>([]);
@@ -354,16 +358,22 @@ export function useSpatialLayers({
 
       if (!spatialGraphic) {
         setSelectedFeature(null);
+        onClearSelection?.();
         return;
       }
 
-      setSelectedFeature(toSelectedSpatialFeature(spatialGraphic));
+      const selectedSpatialFeature = toSelectedSpatialFeature(spatialGraphic);
+      setSelectedFeature(selectedSpatialFeature);
+
+      if (selectedSpatialFeature) {
+        onSelectFeature?.(spatialGraphic, selectedSpatialFeature);
+      }
     });
 
     return () => {
       clickHandle.remove();
     };
-  }, [view]);
+  }, [onClearSelection, onSelectFeature, view]);
 
   const toggleLayer = useCallback((layerId: string, visible?: boolean) => {
     const targetLayer = layersRef.current.find(

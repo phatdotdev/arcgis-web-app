@@ -1,4 +1,9 @@
-import type GraphicsLayer from "@arcgis/core/layers/GraphicsLayer";
+import type { GraphicProperties } from "@arcgis/core/Graphic";
+import type Layer from "@arcgis/core/layers/Layer";
+import FeatureLayer, {
+  type FeatureLayerProperties,
+} from "@arcgis/core/layers/FeatureLayer";
+import GroupLayer from "@arcgis/core/layers/GroupLayer";
 
 import {
   createPointIconSymbol,
@@ -9,10 +14,40 @@ import type {
   SpatialPointDisplayMode,
 } from "../types/spatial-layer.types";
 
-const layerDisplayModeCache = new WeakMap<GraphicsLayer, SpatialPointDisplayMode>();
+type GraphicSymbol = NonNullable<GraphicProperties["symbol"]>;
+type FeatureLayerRenderer = NonNullable<FeatureLayerProperties["renderer"]>;
+
+const layerDisplayModeCache = new WeakMap<Layer, SpatialPointDisplayMode>();
+
+function createSimpleRenderer(symbol: GraphicSymbol): FeatureLayerRenderer {
+  return {
+    type: "simple",
+    symbol,
+  } as unknown as FeatureLayerRenderer;
+}
+
+function getFeatureLayers(layer: Layer): FeatureLayer[] {
+  if (layer instanceof FeatureLayer) {
+    return [layer];
+  }
+
+  if (layer instanceof GroupLayer) {
+    return layer.layers
+      .toArray()
+      .flatMap((childLayer) => getFeatureLayers(childLayer));
+  }
+
+  return [];
+}
+
+function applyPointSymbol(layer: Layer, symbol: GraphicSymbol) {
+  getFeatureLayers(layer).forEach((featureLayer) => {
+    featureLayer.renderer = createSimpleRenderer(symbol);
+  });
+}
 
 export function applyPointZoomRule(
-  layer: GraphicsLayer,
+  layer: Layer,
   config: SpatialLayerConfig,
   scale: number,
   switchScaleOverride?: number,
@@ -29,12 +64,12 @@ export function applyPointZoomRule(
       return;
     }
 
-    layer.graphics.forEach((graphic) => {
-      graphic.symbol =
-        fallbackMode === "model"
-          ? createPointModelSymbol(config)
-          : createPointIconSymbol(config);
-    });
+    applyPointSymbol(
+      layer,
+      fallbackMode === "model"
+        ? createPointModelSymbol(config)
+        : createPointIconSymbol(config),
+    );
     layerDisplayModeCache.set(layer, fallbackMode);
     return;
   }
@@ -51,11 +86,11 @@ export function applyPointZoomRule(
     return;
   }
 
-  const symbol =
-    nextMode === "model" ? createPointModelSymbol(config) : createPointIconSymbol(config);
-
-  layer.graphics.forEach((graphic) => {
-    graphic.symbol = symbol;
-  });
+  applyPointSymbol(
+    layer,
+    nextMode === "model"
+      ? createPointModelSymbol(config)
+      : createPointIconSymbol(config),
+  );
   layerDisplayModeCache.set(layer, nextMode);
 }

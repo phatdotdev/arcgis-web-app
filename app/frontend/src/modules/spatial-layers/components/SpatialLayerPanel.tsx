@@ -16,6 +16,7 @@ type SpatialLayerPanelProps = {
   loading: boolean;
   error: string | null;
   selectedFeature: SelectedSpatialFeature | null;
+  editingFeatureId: string | null;
   onToggleLayer: (layerId: string, visible: boolean) => void;
   onReloadLayer: (layerId: string) => void;
   onAddLayer: (layer: SpatialLayerConfig, file: File) => Promise<void>;
@@ -25,6 +26,9 @@ type SpatialLayerPanelProps = {
     file?: File | null,
   ) => Promise<void>;
   onDeleteLayer: (layerId: string) => Promise<void>;
+  onStartFeatureEdit: (feature: SelectedSpatialFeature) => Promise<void>;
+  onConfirmFeatureEdit: () => Promise<void>;
+  onCancelFeatureEdit: () => Promise<void>;
   onCloseSelectedFeature: () => void;
 };
 
@@ -39,11 +43,15 @@ export function SpatialLayerPanel({
   loading,
   error,
   selectedFeature,
+  editingFeatureId,
   onToggleLayer,
   onReloadLayer,
   onAddLayer,
   onUpdateLayer,
   onDeleteLayer,
+  onStartFeatureEdit,
+  onConfirmFeatureEdit,
+  onCancelFeatureEdit,
   onCloseSelectedFeature,
 }: SpatialLayerPanelProps) {
   const [open, setOpen] = useState(false);
@@ -205,6 +213,14 @@ export function SpatialLayerPanel({
 
       <SpatialFeatureDetailsPanel
         feature={selectedFeature}
+        editing={Boolean(
+          selectedFeature &&
+            editingFeatureId ===
+              `${selectedFeature.sourceLayerId}:${selectedFeature.id}`,
+        )}
+        onStartEdit={onStartFeatureEdit}
+        onConfirmEdit={onConfirmFeatureEdit}
+        onCancelEdit={onCancelFeatureEdit}
         onClose={onCloseSelectedFeature}
       />
     </>

@@ -1,7 +1,11 @@
 import Graphic from "@arcgis/core/Graphic";
 import Point from "@arcgis/core/geometry/Point";
-import GraphicsLayer from "@arcgis/core/layers/GraphicsLayer";
+import GroupLayer from "@arcgis/core/layers/GroupLayer";
 
+import {
+  createSpatialEntityFeatureLayer,
+  createSpatialEntityGroupLayer,
+} from "./entityFeatureLayerFactory";
 import { createSpatialGraphicAttributes } from "./graphicAttributes";
 import { createPointSymbol } from "./symbolFactory";
 import type {
@@ -13,20 +17,9 @@ import { toPointCoordinate } from "../utils/geometryUtils";
 export function createPointLayer(
   config: SpatialLayerConfig,
   features: ParsedSpatialFeature[],
-): GraphicsLayer {
-  const layer = new GraphicsLayer({
-    id: config.id,
-    title: config.name,
-    visible: config.visible,
-    minScale: config.display.minScale,
-    maxScale: config.display.maxScale,
-    elevationInfo: {
-      mode: "absolute-height",
-    },
-  });
-
+): GroupLayer {
   const symbol = createPointSymbol(config);
-  const graphics = features.flatMap((feature) => {
+  const layers = features.flatMap((feature) => {
     const coordinate = toPointCoordinate(feature.coordinates, config);
 
     if (!coordinate) {
@@ -34,8 +27,7 @@ export function createPointLayer(
       return [];
     }
 
-    return [
-      new Graphic({
+    const graphic = new Graphic({
         geometry: new Point({
           longitude: coordinate[0],
           latitude: coordinate[1],
@@ -44,14 +36,23 @@ export function createPointLayer(
             wkid: 4326,
           },
         }),
-        symbol,
-        attributes: createSpatialGraphicAttributes(feature, config),
+        attributes: {
+          ...createSpatialGraphicAttributes(feature, config),
+          OBJECTID: 1,
+        },
         popupTemplate: null,
+      });
+
+    return [
+      createSpatialEntityFeatureLayer({
+        config,
+        feature,
+        geometryType: "point",
+        graphic,
+        symbol,
       }),
     ];
   });
 
-  layer.graphics.addMany(graphics);
-
-  return layer;
+  return createSpatialEntityGroupLayer(config, layers);
 }

@@ -1,4 +1,5 @@
 import { apiRequest } from "../../../services/api/client";
+import type { GeoJSONGeometry } from "../types/geojson.types";
 import type {
   SpatialGeometryType,
   SpatialLayerConfig,
@@ -145,3 +146,21 @@ export async function deleteStoredLayer(layerId: string) {
   );
 }
 
+export async function updateStoredLayerFeatureGeometry(
+  layerId: string,
+  featureId: string | number,
+  geometry: GeoJSONGeometry,
+) {
+  await apiRequest<unknown>(
+    `${SPATIAL_LAYERS_API_PATH}/${encodeURIComponent(
+      layerId,
+    )}/features/${encodeURIComponent(String(featureId))}/geometry`,
+    {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ geometry }),
+    },
+  );
+}

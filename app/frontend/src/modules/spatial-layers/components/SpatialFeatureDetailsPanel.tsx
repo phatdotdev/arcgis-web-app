@@ -1,9 +1,13 @@
-import { FiX } from "react-icons/fi";
+import { FiEdit2, FiSave, FiX } from "react-icons/fi";
 
 import type { SelectedSpatialFeature } from "../types/spatial-layer.types";
 
 type SpatialFeatureDetailsPanelProps = {
   feature: SelectedSpatialFeature | null;
+  editing: boolean;
+  onStartEdit: (feature: SelectedSpatialFeature) => Promise<void>;
+  onConfirmEdit: () => Promise<void>;
+  onCancelEdit: () => Promise<void>;
   onClose: () => void;
 };
 
@@ -25,6 +29,10 @@ function getAttributeEntries(feature: SelectedSpatialFeature) {
 
 export function SpatialFeatureDetailsPanel({
   feature,
+  editing,
+  onStartEdit,
+  onConfirmEdit,
+  onCancelEdit,
   onClose,
 }: SpatialFeatureDetailsPanelProps) {
   if (!feature) return null;
@@ -53,6 +61,38 @@ export function SpatialFeatureDetailsPanel({
       </div>
 
       <div className="min-h-0 overflow-auto p-4">
+        <div className="mb-4 flex gap-2">
+          {editing ? (
+            <>
+              <button
+                type="button"
+                onClick={() => void onConfirmEdit()}
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-amber-500 px-3 py-2 text-xs font-bold text-white"
+              >
+                <FiSave aria-hidden="true" />
+                Save map edit
+              </button>
+              <button
+                type="button"
+                onClick={() => void onCancelEdit()}
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md border border-amber-300 bg-white px-3 py-2 text-xs font-bold text-amber-800"
+              >
+                <FiX aria-hidden="true" />
+                Cancel
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => void onStartEdit(feature)}
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-arcgis-blue px-3 py-2 text-xs font-bold text-white"
+            >
+              <FiEdit2 aria-hidden="true" />
+              Edit map
+            </button>
+          )}
+        </div>
+
         <dl className="space-y-2">
           {getAttributeEntries(feature).map(([key, value]) => (
             <div

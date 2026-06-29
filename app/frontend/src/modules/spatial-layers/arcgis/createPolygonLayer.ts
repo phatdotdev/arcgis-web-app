@@ -1,7 +1,11 @@
 import Graphic from "@arcgis/core/Graphic";
 import Polygon from "@arcgis/core/geometry/Polygon";
-import GraphicsLayer from "@arcgis/core/layers/GraphicsLayer";
+import GroupLayer from "@arcgis/core/layers/GroupLayer";
 
+import {
+  createSpatialEntityFeatureLayer,
+  createSpatialEntityGroupLayer,
+} from "./entityFeatureLayerFactory";
 import { createSpatialGraphicAttributes } from "./graphicAttributes";
 import { createPolygonSymbol } from "./symbolFactory";
 import type {
@@ -13,20 +17,9 @@ import { toPolygonRings } from "../utils/geometryUtils";
 export function createPolygonLayer(
   config: SpatialLayerConfig,
   features: ParsedSpatialFeature[],
-): GraphicsLayer {
-  const layer = new GraphicsLayer({
-    id: config.id,
-    title: config.name,
-    visible: config.visible,
-    minScale: config.display.minScale,
-    maxScale: config.display.maxScale,
-    elevationInfo: {
-      mode: "absolute-height",
-    },
-  });
-
+): GroupLayer {
   const symbol = createPolygonSymbol(config);
-  const graphics = features.flatMap((feature) => {
+  const layers = features.flatMap((feature) => {
     const rings = toPolygonRings(feature.coordinates, config);
 
     if (rings.length === 0) {
@@ -34,8 +27,7 @@ export function createPolygonLayer(
       return [];
     }
 
-    return [
-      new Graphic({
+    const graphic = new Graphic({
         geometry: new Polygon({
           rings,
           hasZ: true,
@@ -43,14 +35,23 @@ export function createPolygonLayer(
             wkid: 4326,
           },
         }),
-        symbol,
-        attributes: createSpatialGraphicAttributes(feature, config),
+        attributes: {
+          ...createSpatialGraphicAttributes(feature, config),
+          OBJECTID: 1,
+        },
         popupTemplate: null,
+      });
+
+    return [
+      createSpatialEntityFeatureLayer({
+        config,
+        feature,
+        geometryType: "polygon",
+        graphic,
+        symbol,
       }),
     ];
   });
 
-  layer.graphics.addMany(graphics);
-
-  return layer;
+  return createSpatialEntityGroupLayer(config, layers);
 }

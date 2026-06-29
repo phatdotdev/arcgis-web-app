@@ -2,19 +2,22 @@ import Graphic from "@arcgis/core/Graphic";
 import FeatureLayer from "@arcgis/core/layers/FeatureLayer";
 import SceneView from "@arcgis/core/views/SceneView";
 
-type HighlightHandle = {
-  remove: () => void;
-};
+import { EntitySelectionManager } from "../highlight/entitySelectionManager";
 
 export class SelectionManager {
   private readonly view: SceneView;
   private readonly modelLayer: FeatureLayer;
-  private highlightHandle: HighlightHandle | null = null;
+  private readonly entitySelectionManager: EntitySelectionManager;
   private selectedFeature: Graphic | null = null;
 
-  constructor(view: SceneView, modelLayer: FeatureLayer) {
+  constructor(
+    view: SceneView,
+    modelLayer: FeatureLayer,
+    entitySelectionManager: EntitySelectionManager,
+  ) {
     this.view = view;
     this.modelLayer = modelLayer;
+    this.entitySelectionManager = entitySelectionManager;
   }
 
   async select(feature: Graphic, shouldZoom = true) {
@@ -38,8 +41,7 @@ export class SelectionManager {
   }
 
   clear() {
-    this.highlightHandle?.remove();
-    this.highlightHandle = null;
+    this.entitySelectionManager.clearSelection();
     this.selectedFeature = null;
   }
 
@@ -48,10 +50,18 @@ export class SelectionManager {
   }
 
   private async highlight(feature: Graphic) {
-    this.highlightHandle?.remove();
+    const objectId = feature.attributes?.OBJECTID;
 
-    const layerView = await this.view.whenLayerView(this.modelLayer);
-    this.highlightHandle = layerView.highlight(feature);
+    if (typeof objectId === "number" || typeof objectId === "string") {
+      await this.entitySelectionManager.selectFeatureByObjectId(
+        this.view,
+        this.modelLayer,
+        objectId,
+      );
+      return;
+    }
+
+    await this.entitySelectionManager.selectFeatureByGraphic(this.view, feature);
   }
 
   private async zoomTo(feature: Graphic) {

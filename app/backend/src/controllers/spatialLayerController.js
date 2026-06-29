@@ -29,6 +29,20 @@ async function updateSpatialLayer(req, res, next) {
   }
 }
 
+async function updateSpatialLayerFeatureGeometry(req, res, next) {
+  try {
+    res.json(
+      await spatialLayerService.updateLayerFeatureGeometry(
+        decodeURIComponent(req.params.layerId),
+        decodeURIComponent(req.params.featureId),
+        req.body,
+      ),
+    );
+  } catch (error) {
+    next(error);
+  }
+}
+
 async function deleteSpatialLayer(req, res, next) {
   try {
     res.json(
@@ -46,5 +60,5 @@ module.exports = {
   deleteSpatialLayer,
   getSpatialLayers,
   updateSpatialLayer,
+  updateSpatialLayerFeatureGeometry,
 };
-

@@ -1,4 +1,4 @@
-import type GraphicsLayer from "@arcgis/core/layers/GraphicsLayer";
+import type GroupLayer from "@arcgis/core/layers/GroupLayer";
 
 import { createLineLayer } from "./createLineLayer";
 import { createPointLayer } from "./createPointLayer";
@@ -9,7 +9,7 @@ import type { SpatialLayerConfig } from "../types/spatial-layer.types";
 
 export async function createSpatialLayer(
   config: SpatialLayerConfig,
-): Promise<GraphicsLayer> {
+): Promise<GroupLayer> {
   const geoJson = await loadGeoJson(config.sourcePath);
   const parsedFeatures = parseGeoJson(geoJson, config);
   const maxFeatures = config.performance?.maxFeatures ?? 0;

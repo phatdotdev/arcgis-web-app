@@ -1,0 +1,39 @@
+[
+  {
+    "id": "independent-model-001",
+    "name": "Independent demo model",
+    "type": "model3d",
+    "position": {
+      "longitude": 105.74629921294172,
+      "latitude": 10.044950625633723,
+      "z": 20
+    },
+    "scale": {
+      "x": 20,
+      "y": 20,
+      "z": 20
+    },
+    "rotation": {
+      "heading": 67.14256589275834,
+      "tilt": 0,
+      "roll": 0
+    },
+    "pin": {
+      "enabled": true,
+      "iconUrl": "/icons/map-pin.svg",
+      "color": "#ef4444",
+      "size": 36,
+      "showAtScale": 5000
+    },
+    "model3D": {
+      "enabled": true,
+      "url": "/models/manhole.glb",
+      "showAtScale": 5000
+    },
+    "metadata": {
+      "category": "demo",
+      "description": "Independent entity used to verify ArcGIS 3D model rendering.",
+      "owner": "demo-user"
+    }
+  }
+]

@@ -1,0 +1,77 @@
+[
+  {
+    "id": "layer-furniture-001",
+    "name": "Demo furniture layer",
+    "visible": true,
+    "type": "model3d-layer",
+    "defaultStyle": {
+      "pinColor": "#2563eb",
+      "pinSize": 32
+    },
+    "entities": [
+      {
+        "id": "chair-001",
+        "name": "Chair 001",
+        "position": {
+          "longitude": 105.7471,
+          "latitude": 10.0454,
+          "z": 20
+        },
+        "scale": {
+          "x": 15,
+          "y": 15,
+          "z": 15
+        },
+        "rotation": {
+          "heading": 0,
+          "tilt": 0,
+          "roll": 0
+        },
+        "model3D": {
+          "enabled": true,
+          "url": "/models/manhole.glb"
+        },
+        "metadata": {
+          "floor": 1,
+          "room": "A101",
+          "status": "active"
+        }
+      },
+      {
+        "id": "table-001",
+        "name": "Table 001",
+        "position": {
+          "longitude": 105.74912057935025,
+          "latitude": 10.046262639941038,
+          "z": 20
+        },
+        "scale": {
+          "x": 25,
+          "y": 25,
+          "z": 25
+        },
+        "rotation": {
+          "heading": 90,
+          "tilt": 0,
+          "roll": 0
+        },
+        "model3D": {
+          "enabled": true,
+          "url": "/models/manhole.glb",
+          "showAtScale": 5000
+        },
+        "metadata": {
+          "floor": 1,
+          "room": "A101",
+          "status": "active"
+        },
+        "pin": {
+          "enabled": true,
+          "iconUrl": "/icons/map-pin.svg",
+          "color": "#2563eb",
+          "size": 32
+        }
+      }
+    ]
+  }
+]
